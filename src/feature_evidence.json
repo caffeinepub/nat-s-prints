@@ -1,0 +1,48 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-remove-the-admin-password-prompt-from-the-admin-panel-ui-and-gate-the-admin-page-purely-by-internet-identity-backend-owner-status-if-the-viewer-is-the-owner-render-the-admin-content-if-not-the-owner-render-an-english-access-denied-state-and-do-not-show-any-password-input",
+      "featureTitle": "Remove the admin password prompt from the Admin panel UI and gate the Admin page purely by Internet Identity + backend owner status: if the viewer is the owner, render the admin content; if not the owner, render an English access-denied state (and do not show any password input).",
+      "files": [
+        "frontend/src/components/auth/AdminGate.tsx",
+        "frontend/src/components/auth/LoginButton.tsx",
+        "frontend/src/hooks/useAdminPasswordSession.ts",
+        "frontend/src/hooks/useIsCallerOwner.ts",
+        "frontend/src/pages/AdminPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-admin-product-mutations-on-the-frontend-so-they-only-execute-when-the-caller-is-confirmed-as-the-owner-remove-any-password-session-based-unlocking-behavior-from-these-admin-mutations",
+      "featureTitle": "Update admin product mutations on the frontend so they only execute when the caller is confirmed as the owner; remove any password/session-based unlocking behavior from these admin mutations.",
+      "files": [
+        "frontend/src/hooks/useAdminCatalog.ts",
+        "frontend/src/pages/AdminPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

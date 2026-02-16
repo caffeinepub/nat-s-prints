@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Project includes an admin panel and needs updated access control requirements.",
+  "architectural_notes": [
+    "Admin panel should have passwordless entry but must still enforce single-user/owner-only access control."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-remove-the-admin-password-prompt-from-the-admin-panel-ui-and-gate-the-admin-page-purely-by-internet-identity-backend-owner-status-if-the-viewer-is-the-owner-render-the-admin-content-if-not-the-owner-render-an-english-access-denied-state-and-do-not-show-any-password-input",
+      "title": "Remove the admin password prompt from the Admin panel UI and gate the Admin page purely by Internet Identity + backend owner status: if the viewer is the owner, render the admin content; if not the owner, render an English access-denied state (and do not show any password input).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-admin-product-mutations-on-the-frontend-so-they-only-execute-when-the-caller-is-confirmed-as-the-owner-remove-any-password-session-based-unlocking-behavior-from-these-admin-mutations",
+      "title": "Update admin product mutations on the frontend so they only execute when the caller is confirmed as the owner; remove any password/session-based unlocking behavior from these admin mutations.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Allow passwordless access to the admin panel while restricting admin access so only the owner/user can enter.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Update backend admin authorization so that access to all admin operations is restricted to a single \"owner\" Principal (the first/only admin), with no password-based access path for non-owners.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Add backend support for one-time owner claiming without using an admin password: if no owner is set yet, allow the current authenticated caller to set themselves as the owner; if an owner is already set, attempts to claim/overwrite ownership must be rejected.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Make admin panel passwordless and accessible only to the single owner identity",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

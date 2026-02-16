@@ -1,0 +1,83 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-16T14:25:10.313Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 4,
+    "implemented": 2,
+    "items": [
+      {
+        "id": "REQ-1",
+        "summary": "Update backend admin authorization so that access to all admin operations is restricted to a single \"owner\" Principal (the first/only admin), with no password-based access path for non-owners.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-2",
+        "summary": "Add backend support for one-time owner claiming without using an admin password: if no owner is set yet, allow the current authenticated caller to set themselves as the owner; if an owner is already set, attempts to claim/overwrite ownership must be rejected.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-3",
+        "summary": "Remove the admin password prompt from the Admin panel UI and gate the Admin page purely by Internet Identity + backend owner status: if the viewer is the owner, render the admin content; if not the owner, render an English access-denied state (and do not show any password input).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/hooks/useIsCallerOwner.ts",
+          "frontend/src/components/auth/AdminGate.tsx",
+          "frontend/src/hooks/useAdminPasswordSession.ts",
+          "frontend/src/pages/AdminPage.tsx",
+          "frontend/src/components/auth/LoginButton.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/hooks/useIsCallerOwner.ts",
+          "frontend/src/components/auth/AdminGate.tsx",
+          "frontend/src/hooks/useAdminPasswordSession.ts",
+          "frontend/src/pages/AdminPage.tsx",
+          "frontend/src/components/auth/LoginButton.tsx"
+        ]
+      },
+      {
+        "id": "REQ-4",
+        "summary": "Update admin product mutations on the frontend so they only execute when the caller is confirmed as the owner; remove any password/session-based unlocking behavior from these admin mutations.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/hooks/useAdminCatalog.ts",
+          "frontend/src/pages/AdminPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/hooks/useAdminCatalog.ts",
+          "frontend/src/pages/AdminPage.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/auth/AdminGate.tsx",
+    "frontend/src/components/auth/LoginButton.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useAdminCatalog.ts",
+    "frontend/src/hooks/useAdminPasswordSession.ts",
+    "frontend/src/hooks/useIsCallerOwner.ts",
+    "frontend/src/pages/AdminPage.tsx",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

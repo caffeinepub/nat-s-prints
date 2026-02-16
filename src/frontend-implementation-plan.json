@@ -1,0 +1,65 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Passwordless owner-only admin panel gating",
+  "requirements": [
+    {
+      "id": "REQ-3",
+      "summary": "Remove admin password UI and gate /admin using Internet Identity login + backend owner status with clear English states.",
+      "acceptanceCriteria": [
+        "Visiting /admin as the owner does not show any password form and immediately shows the Product Management UI.",
+        "Visiting /admin while logged out shows a clear English message indicating login is required and provides an obvious path to log in (without requiring edits to immutable auth hook files).",
+        "Visiting /admin as a logged-in non-owner shows a clear English \"Access denied\"-style message and does not render the product management controls.",
+        "No admin password is stored in sessionStorage or requested from the user anywhere in the admin flow."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useIsCallerOwner.ts",
+          "operation": "create",
+          "description": "Create a React Query hook that reads backend owner status (use backend isCallerOwner) for gating admin UI. This supports the selected \"authorization\" component's requirement to gate UI based on authenticated principal + authorization checks; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/AdminGate.tsx",
+          "operation": "modify",
+          "description": "Replace password/session-based admin unlock flow with passwordless gating: (1) if logged out, show an English login-required message and render the existing LoginButton as the obvious path to log in; (2) if logged in and confirmed owner via backend owner status, render children immediately; (3) if logged in and not owner, render an English access-denied state and do not show any password inputs. Optionally include a \"Claim ownership\" action that calls the backend one-time claim capability and then refreshes owner status. Use patterns consistent with the selected \"authorization\" component (Internet Identity + graceful handling of authorization traps); verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useAdminPasswordSession.ts",
+          "operation": "delete",
+          "description": "Remove the password/session-based admin unlock hook, including any sessionStorage persistence of admin passwords, since admin access is now owner-only and passwordless."
+        },
+        {
+          "path": "frontend/src/pages/AdminPage.tsx",
+          "operation": "modify",
+          "description": "Ensure the admin page relies on the updated AdminGate for access control and does not reference \"locked\" / password-unlock messaging in any reachable UI state; keep all user-facing text in English."
+        },
+        {
+          "path": "frontend/src/components/auth/LoginButton.tsx",
+          "operation": "modify",
+          "description": "On logout, also clear any cached owner-gating queries (e.g., isCallerOwner) to prevent stale admin access decisions after identity changes. This aligns with the selected \"authorization\" component guidance to clear cached application data on logout; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Update admin product mutations to run only for confirmed owner and remove any password/session-based admin mutation behavior.",
+      "acceptanceCriteria": [
+        "When a non-owner attempts an admin mutation (add/update/delete) from any reachable UI state, the frontend blocks the action and shows an English error message indicating the user is not authorized.",
+        "When the owner performs admin mutations, they succeed without requiring a password value to be provided by the UI.",
+        "The behavior does not require editing any frontend files listed as immutable in SYSTEM_CONTEXT."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useAdminCatalog.ts",
+          "operation": "modify",
+          "description": "Remove all password/session-based logic and parameters from admin product mutations. Gate add/update/delete by confirmed owner status (reuse the shared owner-status query/hook) and throw an English \"not authorized\" error before calling backend capabilities when not owner. Ensure mutations call the passwordless backend functions (no password argument). Use the selected \"authorization\" component principle of handling backend authorization failures gracefully; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/AdminPage.tsx",
+          "operation": "modify",
+          "description": "Update mutation error handling copy to reflect owner-based authorization (remove \"lock/unlock\" guidance). Ensure any surfaced error message is English and clearly indicates lack of authorization for non-owners."
+        }
+      ]
+    }
+  ]
+}

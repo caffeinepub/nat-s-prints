@@ -1,0 +1,104 @@
+{
+  "kind": "build_request",
+  "title": "Make admin panel passwordless and accessible only to the single owner identity",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Update backend admin authorization so that access to all admin operations is restricted to a single \"owner\" Principal (the first/only admin), with no password-based access path for non-owners.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Make it so when I go into the admin panel, it has no password and I am the only one that is able to get into the admin"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After an owner Principal is set, any call to admin product operations (add/update/delete) by a non-owner principal is rejected with an Unauthorized-style error, even if a password is provided.",
+        "Admin product operations succeed for the owner principal without requiring any password input.",
+        "The backend no longer allows a non-owner to become admin by knowing/guessing an admin password."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Add backend support for one-time owner claiming without using an admin password: if no owner is set yet, allow the current authenticated caller to set themselves as the owner; if an owner is already set, attempts to claim/overwrite ownership must be rejected.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Make it so when I go into the admin panel, it has no password and I am the only one that is able to get into the admin"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A logged-in caller can successfully claim ownership only when no owner is set yet.",
+        "Once ownership is set, subsequent attempts by any caller to claim/set the owner are rejected and do not modify the stored owner principal.",
+        "Owner status can be checked from the frontend via an existing or updated query method (e.g., the current isCallerOwner behavior remains correct)."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Remove the admin password prompt from the Admin panel UI and gate the Admin page purely by Internet Identity + backend owner status: if the viewer is the owner, render the admin content; if not the owner, render an English access-denied state (and do not show any password input).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Make it so when I go into the admin panel, it has no password and I am the only one that is able to get into the admin"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Visiting /admin as the owner does not show any password form and immediately shows the Product Management UI.",
+        "Visiting /admin while logged out shows a clear English message indicating login is required and provides an obvious path to log in (without requiring edits to immutable auth hook files).",
+        "Visiting /admin as a logged-in non-owner shows a clear English \"Access denied\"-style message and does not render the product management controls.",
+        "No admin password is stored in sessionStorage or requested from the user anywhere in the admin flow."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Update admin product mutations on the frontend so they only execute when the caller is confirmed as the owner; remove any password/session-based unlocking behavior from these admin mutations.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Make it so when I go into the admin panel, it has no password and I am the only one that is able to get into the admin"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When a non-owner attempts an admin mutation (add/update/delete) from any reachable UI state, the frontend blocks the action and shows an English error message indicating the user is not authorized.",
+        "When the owner performs admin mutations, they succeed without requiring a password value to be provided by the UI.",
+        "The behavior does not require editing any frontend files listed as immutable in SYSTEM_CONTEXT."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single-actor Motoko canister; keep all backend logic in backend/main.mo.",
+    "Do not edit any paths listed under SYSTEM_CONTEXT.frontend.immutablePaths (compose existing UI components instead).",
+    "Use English for any user-facing text."
+  ],
+  "nonGoals": [
+    "Do not add third-party authentication providers (only Internet Identity).",
+    "Do not add passwords, PINs, or shared secret-based admin access as an alternative path for non-owners.",
+    "Do not add multi-admin/role management UI (single owner only)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}
